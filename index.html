@@ -1,0 +1,985 @@
+       <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Eulerian Video Magnification - Mobile</title>
+    
+    <!-- Mobile optimizations -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+        }
+        
+        .container {
+            max-width: 100vw;
+            padding: 10px;
+        }
+        
+        .header {
+            text-align: center;
+            padding: 20px 10px;
+            background: linear-gradient(135deg, rgba(255, 140, 0, 0.1) 0%, rgba(255, 165, 0, 0.05) 100%);
+            border: 1px solid rgba(255, 140, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 0.9rem;
+            color: #cccccc;
+        }
+        
+        .source-selector {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333333;
+            position: relative;
+        }
+        
+        .source-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .source-btn {
+            padding: 15px;
+            background: #2a2a2a;
+            border: 2px solid #444444;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .source-btn:hover, .source-btn.active {
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-color: #FF8C00;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+        }
+        
+        .source-btn .icon {
+            font-size: 1.5rem;
+        }
+        
+        .file-input {
+            width: 100%;
+            padding: 15px;
+            background: #2a2a2a;
+            border: 1px solid #444444;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 1rem;
+        }
+        
+        .file-input:focus {
+            outline: none;
+            border-color: #FF8C00;
+        }
+        
+        .presets {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333333;
+        }
+        
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        
+        .preset-btn {
+            padding: 12px 8px;
+            background: #2a2a2a;
+            border: 1px solid #444444;
+            border-radius: 10px;
+            color: #cccccc;
+            font-size: 0.85rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .preset-btn:hover, .preset-btn.active {
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-color: #FF8C00;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 3px 10px rgba(255, 140, 0, 0.3);
+        }
+        
+        .controls {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #333333;
+        }
+        
+        .section-title {
+            color: #FF8C00;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .control-group {
+            margin-bottom: 20px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-size: 0.9rem;
+            color: #cccccc;
+            margin-bottom: 5px;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: #444444;
+            border-radius: 3px;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(255, 140, 0, 0.3);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(255, 140, 0, 0.3);
+        }
+        
+        .value-display {
+            min-width: 50px;
+            text-align: center;
+            background: #2a2a2a;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #FF8C00;
+            border: 1px solid #444444;
+        }
+        
+        .mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mode-btn {
+            padding: 12px;
+            background: #2a2a2a;
+            border: 2px solid #444444;
+            border-radius: 10px;
+            color: #cccccc;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            border-color: #FF8C00;
+            color: white;
+        }
+        
+        .video-container {
+            background: #1a1a1a;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #333333;
+        }
+        
+        .video-display {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        video, canvas {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: 10px;
+            background: #000000;
+            display: block;
+            border: 1px solid #333333;
+        }
+        
+        .video-label {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #FF8C00;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .btn {
+            padding: 15px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            color: white;
+            box-shadow: 0 3px 10px rgba(255, 140, 0, 0.2);
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #666666, #888888);
+            color: white;
+            box-shadow: 0 3px 10px rgba(102, 102, 102, 0.2);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 102, 102, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #333333;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            color: #666666;
+        }
+        
+        .status-bar {
+            background: #0a0a0a;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            border: 1px solid #333333;
+            color: #cccccc;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, #FF8C00, #FFA500);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 140, 0, 0.3);
+        }
+        
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .camera-switch {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: rgba(0,0,0,0.8);
+            border: 2px solid #FF8C00;
+            color: white;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 10;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .camera-switch:hover {
+            background: rgba(255, 140, 0, 0.8);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .container {
+                padding: 5px;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .preset-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+            
+            .source-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📹 Video Magnification</h1>
+            <p>Reveal the invisible with Eulerian magnification</p>
+        </div>
+        
+        <!-- Source Selection -->
+        <div class="source-selector">
+            <div class="source-buttons">
+                <div class="source-btn" id="cameraBtn">
+                    <div class="icon">📷</div>
+                    <div>Live Camera</div>
+                </div>
+                <div class="source-btn active" id="fileBtn">
+                    <div class="icon">📁</div>
+                    <div>Video File</div>
+                </div>
+            </div>
+            
+            <input type="file" id="videoInput" class="file-input" accept="video/*">
+            <video id="cameraVideo" autoplay muted playsinline class="hidden"></video>
+            <button id="cameraSwitchBtn" class="camera-switch hidden">🔄</button>
+        </div>
+        
+        <!-- Quick Presets -->
+        <div class="presets">
+            <h3 class="section-title">🎯 Quick Presets</h3>
+            <div class="preset-grid">
+                <div class="preset-btn" data-preset="pulse">🫀 Pulse</div>
+                <div class="preset-btn" data-preset="breathing">🫁 Breathing</div>
+                <div class="preset-btn" data-preset="micro">😊 Expressions</div>
+                <div class="preset-btn" data-preset="structural">🏢 Structure</div>
+                <div class="preset-btn" data-preset="mechanical">⚙️ Mechanical</div>
+                <div class="preset-btn" data-preset="subtle">🔍 Subtle</div>
+            </div>
+        </div>
+        
+        <!-- Controls -->
+        <div class="controls">
+            <h3 class="section-title">🎛️ Controls</h3>
+            
+            <!-- Mode Toggle -->
+            <div class="mode-toggle">
+                <div class="mode-btn active" data-mode="color">🎨 Color</div>
+                <div class="mode-btn" data-mode="motion">🏃 Motion</div>
+            </div>
+            
+            <!-- Parameter Controls -->
+            <div class="control-group">
+                <label>Amplification: <span id="ampLabel">10</span></label>
+                <div class="control-row">
+                    <input type="range" id="amplification" class="slider" min="1" max="100" value="10">
+                    <div id="ampValue" class="value-display">10</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>Low Frequency (Hz): <span id="lowLabel">0.5</span></label>
+                <div class="control-row">
+                    <input type="range" id="lowFreq" class="slider" min="0.1" max="10" step="0.1" value="0.5">
+                    <div id="lowValue" class="value-display">0.5</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>High Frequency (Hz): <span id="highLabel">2.0</span></label>
+                <div class="control-row">
+                    <input type="range" id="highFreq" class="slider" min="0.5" max="30" step="0.5" value="2">
+                    <div id="highValue" class="value-display">2.0</div>
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <label>Quality: <span id="pyramidLabel">4</span></label>
+                <div class="control-row">
+                    <input type="range" id="pyramidLevels" class="slider" min="2" max="6" value="4">
+                    <div id="pyramidValue" class="value-display">4</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Display -->
+        <div class="video-container">
+            <div class="video-display">
+                <div class="video-label">Original Video</div>
+                <video id="originalVideo" muted></video>
+            </div>
+            
+            <div class="video-display">
+                <div class="video-label">🔍 Magnified Result</div>
+                <canvas id="outputCanvas"></canvas>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button id="processBtn" class="btn btn-primary" disabled>
+                ▶️ Start Processing
+            </button>
+            <button id="stopBtn" class="btn btn-secondary" disabled>
+                ⏹️ Stop
+            </button>
+        </div>
+        
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div id="statusText">📱 Select a video source to begin</div>
+        </div>
+    </div>
+    
+    <!-- Toast for notifications -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        class MobileEulerianMagnification {
+            constructor() {
+                this.video = document.getElementById('originalVideo');
+                this.cameraVideo = document.getElementById('cameraVideo');
+                this.canvas = document.getElementById('outputCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.isProcessing = false;
+                this.useCamera = false;
+                this.currentStream = null;
+                this.currentFacingMode = 'user'; // Start with front camera
+                this.mode = 'color';
+                
+                // Parameters
+                this.amplification = 10;
+                this.lowFreq = 0.5;
+                this.highFreq = 2.0;
+                this.pyramidLevels = 4;
+                
+                // Processing buffers
+                this.frameBuffer = [];
+                this.bufferSize = 30; // Reduced for mobile performance
+                
+                this.setupEventListeners();
+            }
+            
+            setupEventListeners() {
+                // Source selection
+                document.getElementById('cameraBtn').addEventListener('click', () => this.selectCamera());
+                document.getElementById('fileBtn').addEventListener('click', () => this.selectFile());
+                
+                // Video file input
+                document.getElementById('videoInput').addEventListener('change', (e) => this.loadVideo(e.target.files[0]));
+                
+                // Preset buttons
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.applyPreset(btn.dataset.preset));
+                });
+                
+                // Mode toggle
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.addEventListener('click', () => this.setMode(btn.dataset.mode));
+                });
+                
+                // Parameter controls
+                this.setupParameterControls();
+                
+                // Action buttons
+                document.getElementById('processBtn').addEventListener('click', () => this.startProcessing());
+                document.getElementById('stopBtn').addEventListener('click', () => this.stopProcessing());
+                
+                // Camera switch button
+                document.getElementById('cameraSwitchBtn').addEventListener('click', () => this.switchCamera());
+                
+                // Handle orientation change
+                window.addEventListener('orientationchange', () => {
+                    setTimeout(() => this.resizeCanvas(), 100);
+                });
+                
+                // Handle page visibility for camera
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden && this.useCamera) {
+                        this.stopCamera();
+                    }
+                });
+            }
+            
+            selectCamera() {
+                document.getElementById('cameraBtn').classList.add('active');
+                document.getElementById('fileBtn').classList.remove('active');
+                document.getElementById('videoInput').classList.add('hidden');
+                this.useCamera = true;
+                this.setupCamera();
+            }
+            
+            selectFile() {
+                document.getElementById('fileBtn').classList.add('active');
+                document.getElementById('cameraBtn').classList.remove('active');
+                document.getElementById('videoInput').classList.remove('hidden');
+                document.getElementById('cameraVideo').classList.add('hidden');
+                document.getElementById('cameraSwitchBtn').classList.add('hidden');
+                this.useCamera = false;
+                this.stopCamera();
+            }
+            
+            async setupCamera() {
+                try {
+                    // First check if we have permission
+                    const permission = await navigator.permissions.query({ name: 'camera' });
+                    console.log('Camera permission status:', permission.state);
+                    
+                    // More permissive constraints for mobile compatibility
+                    const constraints = {
+                        video: {
+                            facingMode: this.currentFacingMode,
+                            width: { ideal: 640, max: 1280 },
+                            height: { ideal: 480, max: 720 }
+                        }
+                    };
+                    
+                    this.updateStatus('📷 Requesting camera access...');
+                    this.currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                    
+                    this.cameraVideo.srcObject = this.currentStream;
+                    this.cameraVideo.classList.remove('hidden');
+                    
+                    this.cameraVideo.onloadedmetadata = () => {
+                        this.setupVideoCanvas(this.cameraVideo);
+                        document.getElementById('processBtn').disabled = false;
+                        document.getElementById('cameraSwitchBtn').classList.remove('hidden');
+                        this.updateStatus('📷 Camera ready - Select preset and start processing');
+                    };
+                    
+                    this.cameraVideo.onerror = (error) => {
+                        console.error('Camera video error:', error);
+                        this.showToast('❌ Camera video error');
+                    };
+                    
+                } catch (error) {
+                    console.error('Camera error details:', error);
+                    let errorMessage = 'Camera access failed';
+                    
+                    if (error.name === 'NotAllowedError') {
+                        errorMessage = '❌ Camera permission denied. Please enable camera access in browser settings.';
+                    } else if (error.name === 'NotFoundError') {
+                        errorMessage = '❌ No camera found on this device.';
+                    } else if (error.name === 'NotReadableError') {
+                        errorMessage = '❌ Camera is already in use by another app.';
+                    } else {
+                        errorMessage = `❌ Camera error: ${error.message}`;
+                    }
+                    
+                    this.showToast(errorMessage);
+                    this.updateStatus('❌ Camera unavailable - Try using video files instead');
+                    this.selectFile(); // Fallback to file input
+                }
+            }
+            
+            stopCamera() {
+                if (this.currentStream) {
+                    this.currentStream.getTracks().forEach(track => track.stop());
+                    this.currentStream = null;
+                }
+                this.cameraVideo.classList.add('hidden');
+                document.getElementById('cameraSwitchBtn').classList.add('hidden');
+            }
+            
+            async switchCamera() {
+                this.currentFacingMode = this.currentFacingMode === 'user' ? 'environment' : 'user';
+                this.stopCamera();
+                await this.setupCamera();
+            }
+            
+            loadVideo(file) {
+                if (!file) return;
+                
+                const url = URL.createObjectURL(file);
+                this.video.src = url;
+                
+                this.video.onloadedmetadata = () => {
+                    this.setupVideoCanvas(this.video);
+                    document.getElementById('processBtn').disabled = false;
+                    this.updateStatus('📁 Video loaded - Select preset and start processing');
+                };
+            }
+            
+            setupVideoCanvas(videoElement) {
+                const rect = videoElement.getBoundingClientRect();
+                this.canvas.width = videoElement.videoWidth || rect.width;
+                this.canvas.height = videoElement.videoHeight || rect.height;
+            }
+            
+            setupParameterControls() {
+                const controls = [
+                    {id: 'amplification', prop: 'amplification', valueId: 'ampValue', labelId: 'ampLabel'},
+                    {id: 'lowFreq', prop: 'lowFreq', valueId: 'lowValue', labelId: 'lowLabel'},
+                    {id: 'highFreq', prop: 'highFreq', valueId: 'highValue', labelId: 'highLabel'},
+                    {id: 'pyramidLevels', prop: 'pyramidLevels', valueId: 'pyramidValue', labelId: 'pyramidLabel'}
+                ];
+                
+                controls.forEach(({id, prop, valueId, labelId}) => {
+                    const slider = document.getElementById(id);
+                    const valueDisplay = document.getElementById(valueId);
+                    const labelDisplay = document.getElementById(labelId);
+                    
+                    slider.addEventListener('input', (e) => {
+                        const value = parseFloat(e.target.value);
+                        this[prop] = value;
+                        valueDisplay.textContent = value.toFixed(1);
+                        labelDisplay.textContent = value.toFixed(1);
+                    });
+                });
+            }
+            
+            applyPreset(presetName) {
+                // Remove active class from all presets
+                document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+                
+                const presets = {
+                    pulse: {
+                        mode: 'color', amplification: 15, lowFreq: 0.8, 
+                        highFreq: 2.5, pyramidLevels: 4
+                    },
+                    breathing: {
+                        mode: 'color', amplification: 8, lowFreq: 0.1,
+                        highFreq: 0.8, pyramidLevels: 3
+                    },
+                    micro: {
+                        mode: 'color', amplification: 25, lowFreq: 0.5,
+                        highFreq: 3.0, pyramidLevels: 5
+                    },
+                    structural: {
+                        mode: 'motion', amplification: 20, lowFreq: 1.0,
+                        highFreq: 10.0, pyramidLevels: 4
+                    },
+                    mechanical: {
+                        mode: 'motion', amplification: 30, lowFreq: 5.0,
+                        highFreq: 30.0, pyramidLevels: 3
+                    },
+                    subtle: {
+                        mode: 'motion', amplification: 12, lowFreq: 0.3,
+                        highFreq: 5.0, pyramidLevels: 4
+                    }
+                };
+                
+                const preset = presets[presetName];
+                if (!preset) return;
+                
+                // Apply preset
+                this.mode = preset.mode;
+                this.amplification = preset.amplification;
+                this.lowFreq = preset.lowFreq;
+                this.highFreq = preset.highFreq;
+                this.pyramidLevels = preset.pyramidLevels;
+                
+                // Update UI
+                this.setMode(preset.mode);
+                this.updateControls();
+                
+                // Mark preset as active
+                document.querySelector(`[data-preset="${presetName}"]`).classList.add('active');
+                
+                const presetNames = {
+                    pulse: 'Pulse Detection',
+                    breathing: 'Breathing Detection',
+                    micro: 'Micro-expressions',
+                    structural: 'Structural Vibration',
+                    mechanical: 'Mechanical Vibration',
+                    subtle: 'Subtle Motion'
+                };
+                
+                this.showToast(`✅ Applied: ${presetNames[presetName]}`);
+            }
+            
+            setMode(mode) {
+                this.mode = mode;
+                document.querySelectorAll('.mode-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.mode === mode);
+                });
+            }
+            
+            updateControls() {
+                document.getElementById('amplification').value = this.amplification;
+                document.getElementById('ampValue').textContent = this.amplification;
+                document.getElementById('ampLabel').textContent = this.amplification;
+                
+                document.getElementById('lowFreq').value = this.lowFreq;
+                document.getElementById('lowValue').textContent = this.lowFreq.toFixed(1);
+                document.getElementById('lowLabel').textContent = this.lowFreq.toFixed(1);
+                
+                document.getElementById('highFreq').value = this.highFreq;
+                document.getElementById('highValue').textContent = this.highFreq.toFixed(1);
+                document.getElementById('highLabel').textContent = this.highFreq.toFixed(1);
+                
+                document.getElementById('pyramidLevels').value = this.pyramidLevels;
+                document.getElementById('pyramidValue').textContent = this.pyramidLevels;
+                document.getElementById('pyramidLabel').textContent = this.pyramidLevels;
+            }
+            
+            startProcessing() {
+                const sourceVideo = this.useCamera ? this.cameraVideo : this.video;
+                
+                if ((!this.useCamera && !this.video.src) || (this.useCamera && !this.currentStream)) {
+                    this.showToast('❌ No video source available');
+                    return;
+                }
+                
+                this.isProcessing = true;
+                this.frameBuffer = [];
+                
+                document.getElementById('processBtn').disabled = true;
+                document.getElementById('stopBtn').disabled = false;
+                
+                if (!this.useCamera) {
+                    this.video.currentTime = 0;
+                    this.video.play();
+                }
+                
+                this.updateStatus('🔄 Processing video...');
+                this.processFrame();
+            }
+            
+            stopProcessing() {
+                this.isProcessing = false;
+                
+                if (!this.useCamera) {
+                    this.video.pause();
+                }
+                
+                document.getElementById('processBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = true;
+                
+                this.updateStatus('⏹️ Processing stopped');
+            }
+            
+            processFrame() {
+                if (!this.isProcessing) return;
+                
+                const sourceVideo = this.useCamera ? this.cameraVideo : this.video;
+                
+                if (sourceVideo.readyState >= 2 && (!sourceVideo.paused || this.useCamera) && !sourceVideo.ended) {
+                    try {
+                        // Draw current frame to canvas
+                        this.ctx.drawImage(sourceVideo, 0, 0, this.canvas.width, this.canvas.height);
+                        const imageData = this.ctx.getImageData(0, 0, this.canvas.width, this.canvas.height);
+                        
+                        // Apply magnification (simplified for mobile performance)
+                        const magnifiedData = this.applySimpleMagnification(imageData);
+                        
+                        // Display result
+                        this.ctx.putImageData(magnifiedData, 0, 0);
+                        
+                    } catch (error) {
+                        console.error('Processing error:', error);
+                    }
+                }
+                
+                if (this.isProcessing) {
+                    requestAnimationFrame(() => this.processFrame());
+                }
+            }
+            
+            applySimpleMagnification(imageData) {
+                // Simplified magnification for mobile performance
+                const data = imageData.data;
+                const width = imageData.width;
+                const height = imageData.height;
+                
+                // Add current frame to buffer
+                this.addToBuffer(imageData);
+                
+                if (this.frameBuffer.length < 10) {
+                    return imageData; // Not enough frames yet
+                }
+                
+                const result = new ImageData(width, height);
+                const resultData = result.data;
+                
+                // Simple temporal difference amplification
+                const currentFrame = this.frameBuffer[this.frameBuffer.length - 1];
+                const avgFrame = this.computeAverage();
+                
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = currentFrame[i];
+                    const g = currentFrame[i + 1];
+                    const b = currentFrame[i + 2];
+                    const a = currentFrame[i + 3];
+                    
+                    const avgR = avgFrame[i];
+                    const avgG = avgFrame[i + 1];
+                    const avgB = avgFrame[i + 2];
+                    
+                    // Compute temporal difference
+                    const diffR = r - avgR;
+                    const diffG = g - avgG;
+                    const diffB = b - avgB;
+                    
+                    // Apply amplification
+                    let newR, newG, newB;
+                    
+                    if (this.mode === 'color') {
+                        newR = r + diffR * this.amplification * 0.1;
+                        newG = g + diffG * this.amplification * 0.1;
+                        newB = b + diffB * this.amplification * 0.1;
+                    } else {
+                        // Motion magnification - use luminance
+                        const luminance = 0.299 * diffR + 0.587 * diffG + 0.114 * diffB;
+                        newR = r + luminance * this.amplification * 0.1;
+                        newG = g + luminance * this.amplification * 0.1;
+                        newB = b + luminance * this.amplification * 0.1;
+                    }
+                    
+                    // Clamp values
+                    resultData[i] = Math.max(0, Math.min(255, newR));
+                    resultData[i + 1] = Math.max(0, Math.min(255, newG));
+                    resultData[i + 2] = Math.max(0, Math.min(255, newB));
+                    resultData[i + 3] = a;
+                }
+                
+                return result;
+            }
+            
+            addToBuffer(imageData) {
+                const data = new Uint8ClampedArray(imageData.data);
+                this.frameBuffer.push(data);
+                
+                if (this.frameBuffer.length > this.bufferSize) {
+                    this.frameBuffer.shift();
+                }
+            }
+            
+            computeAverage() {
+                if (this.frameBuffer.length === 0) return new Uint8ClampedArray();
+                
+                const dataLength = this.frameBuffer[0].length;
+                const avg = new Uint8ClampedArray(dataLength);
+                
+                for (let i = 0; i < dataLength; i += 4) {
+                    let sumR = 0, sumG = 0, sumB = 0, sumA = 0;
+                    
+                    for (let j = 0; j < this.frameBuffer.length - 1; j++) {
+                        sumR += this.frameBuffer[j][i];
+                        sumG += this.frameBuffer[j][i + 1];
+                        sumB += this.frameBuffer[j][i + 2];
+                        sumA += this.frameBuffer[j][i + 3];
+                    }
+                    
+                    const count = this.frameBuffer.length - 1;
+                    avg[i] = sumR / count;
+                    avg[i + 1] = sumG / count;
+                    avg[i + 2] = sumB / count;
+                    avg[i + 3] = sumA / count;
+                }
+                
+                return avg;
+            }
+            
+            updateStatus(message) {
+                document.getElementById('statusText').textContent = message;
+            }
+            
+            showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+            
+            resizeCanvas() {
+                const sourceVideo = this.useCamera ? this.cameraVideo : this.video;
+                if (sourceVideo) {
+                    this.setupVideoCanvas(sourceVideo);
+                }
+            }
+        }
+        
+        // Initialize app when page loads
+        window.addEventListener('load', () => {
+            new MobileEulerianMagnification();
+        });
+    </script>
+</body>
+</html>         
